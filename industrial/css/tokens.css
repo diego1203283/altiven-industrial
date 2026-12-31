@@ -1,0 +1,49 @@
+/* Altiven Industrial 2.0: tokens compartidos. Lo cargan todas las páginas antes de su CSS.
+   Source Sans 3 (400, 600 y 700) se sirve local, sin internet: assets/fonts/source-sans-3-*.woff2,
+   los mismos archivos que usa altiven.mx. Licencia SIL OFL 1.1 en assets/fonts/LICENSE-SourceSans3.txt.
+   Paleta y forma de la marca (#av26 de altiven.mx): carbón, citrino, superficies claras, esquinas casi rectas. */
+
+@font-face { font-family: 'Source Sans 3'; font-style: normal; font-weight: 400; font-display: swap; src: url('../assets/fonts/source-sans-3-400.woff2') format('woff2'); }
+@font-face { font-family: 'Source Sans 3'; font-style: normal; font-weight: 500 600; font-display: swap; src: url('../assets/fonts/source-sans-3-600.woff2') format('woff2'); }
+@font-face { font-family: 'Source Sans 3'; font-style: normal; font-weight: 700 900; font-display: swap; src: url('../assets/fonts/source-sans-3-700.woff2') format('woff2'); }
+
+:root {
+  --font: 'Source Sans 3', system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Marca */
+  --carbon: #151619;
+  --carbon-line: #34363a;
+  --citrine: #D8E45B;
+  --citrine-hover: #E5EE8A;
+  --citrine-active: #C4D143;
+  --steel: #A9B2B8;
+  --accent: #626B17;      /* acento oscuro: texto, bordes y foco sobre fondo claro */
+  --soft: #F0F3D2;        /* fondo de selección suave (citrino muy claro) */
+  --radius: 2px;          /* botones y controles */
+  --radius-card: 4px;     /* paneles y diálogos */
+  /* Superficies y texto */
+  --bg: #F5F6F4;
+  --ink: #151619;
+  --muted: #56616A;
+  --line: #D7DBD7;
+  /* Funcionales: estado, no marca */
+  --green: #087F57;
+  --red: #AA2525;
+  --amber: #FFB547;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { background: var(--bg); color: var(--ink); font-family: var(--font); }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); }
+
+::selection { background: var(--citrine); color: var(--carbon); }
+
+/* Logotipo: el SVG oficial sin deformar (alto fijo, ancho automático) + «Industrial» como descriptor.
+   El logo tiene letras blancas: va siempre sobre carbón. */
+.av-lockup { display: inline-flex; align-items: center; gap: 2px; color: #fff; text-decoration: none; white-space: nowrap; }
+.av-logo { display: block; height: 40px; width: auto; flex: none; }
+.av-desc { padding-left: 10px; border-left: 1px solid #515459; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--steel); line-height: 20px; }
+.av-lockup:hover .av-desc { color: var(--citrine); }
+.av-iso { display: none; width: 32px; height: 32px; flex: none; } /* isotipo para anchos de teléfono */

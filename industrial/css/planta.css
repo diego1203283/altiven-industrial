@@ -1,0 +1,19 @@
+/* planta.html y piezas del puente (#control-panel, diálogo de estación). Tokens y Source Sans 3 local. */
+.planta { min-height: 100vh; }
+.pl-head { display: flex; justify-content: space-between; align-items: center; min-height: 64px; padding: 0 24px; background: var(--carbon); color: #fff; border-bottom: 1px solid var(--carbon-line); }
+.pl-brand .av-logo { height: 36px; }
+.pl-head > a:not(.pl-brand) { color: #fff; font-weight: 600; font-size: 14px; }
+.pl-head > a:not(.pl-brand):hover { color: var(--citrine); }
+.pl-head :focus-visible { outline-color: var(--citrine); }
+.pl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; padding: 24px; max-width: 1200px; margin: 0 auto; }
+.pl-card { background: white; border: 1px solid var(--line); border-radius: var(--radius-card); padding: 16px 20px; }
+.pl-card h2 { font-size: 16px; margin: 0 0 10px; }
+.pl-wide { grid-column: 1 / -1; }
+.pl-note { color: var(--muted); font-size: 13px; }
+.pl-card table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.pl-card th, .pl-card td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+#pl-faults { margin: 0; padding-left: 18px; }
+#pl-msg:empty { display: none; }
+.cp-scan { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid #d7dce4; border-radius: var(--radius-card); }
+.cp-orders { list-style: none; padding: 0; }
+.cp-orders li { display: flex; gap: 8px; align-items: center; padding: 4px 0; }

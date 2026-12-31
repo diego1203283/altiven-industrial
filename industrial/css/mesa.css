@@ -1,0 +1,146 @@
+/* Altiven Industrial 2.0: mesa (proyector). Los tokens (Source Sans 3 local, colores, box-sizing)
+   vienen de tokens.css. Fuera de la pantalla previa todo es negro: lo que no es negro se
+   proyecta sobre la mesa. */
+
+/* La mesa es oscura aunque los tokens declaren el esquema claro. */
+:root { color-scheme: dark; }
+
+.mesa {
+  --mesa-bg: #000;
+  --mesa-text: #f4f6f8;
+  --mesa-soft: rgba(244, 246, 248, 0.62);
+  --mesa-faint: rgba(244, 246, 248, 0.38);
+  --mesa-edge: rgba(255, 255, 255, 0.1);
+  --mesa-accent: var(--citrine, #d8e45b);
+}
+
+html, body { margin: 0; height: 100%; }
+[hidden] { display: none !important; }
+
+body.mesa {
+  background: var(--mesa-bg);
+  color: var(--mesa-text);
+  font-family: var(--font, "Source Sans 3", system-ui, sans-serif);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mesa .layer { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+.mesa.is-sim #projection { cursor: crosshair; }
+
+/* ---------- Pantalla previa ---------- */
+
+.start {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 32px;
+  background: var(--mesa-bg);
+  overflow: auto;
+}
+
+.start-card {
+  width: min(560px, 100%);
+  display: grid;
+  gap: 20px;
+}
+
+.start-brand { display: flex; align-items: center; gap: 12px; }
+.start-brand .av-logo { height: 44px; margin-left: -10px; } /* el SVG trae margen propio */
+
+.start h1 {
+  margin: 12px 0 0;
+  font-size: 40px;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--mesa-text);
+}
+
+.start-lead { margin: 0; font-size: 17px; line-height: 1.5; color: var(--mesa-soft); }
+
+.start-sim {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--mesa-edge);
+  border-radius: var(--radius-card);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--mesa-soft);
+}
+.start-sim strong { color: var(--mesa-text); font-weight: 600; }
+
+.start-actions { display: grid; gap: 10px; margin-top: 8px; }
+
+.mesa .button {
+  min-height: 48px;
+  width: 100%;
+  padding: 0 20px;
+  border-radius: var(--radius-card);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  color: var(--mesa-text);
+  font: 600 16px/1 var(--font, "Source Sans 3", system-ui, sans-serif);
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.mesa .button:hover { border-color: rgba(255, 255, 255, 0.4); background: rgba(255, 255, 255, 0.04); }
+.mesa .button.is-primary { background: var(--mesa-accent); border-color: var(--mesa-accent); color: var(--carbon, #151619); }
+.mesa .button.is-primary:hover { filter: brightness(1.08); }
+.mesa .button:disabled { opacity: 0.5; cursor: not-allowed; }
+.mesa :focus-visible { outline: 2px solid var(--mesa-accent); outline-offset: 3px; }
+
+.start-status { margin: 0; min-height: 1.5em; font-size: 14px; color: var(--mesa-soft); }
+.start-status:empty { display: none; }
+.start-status.is-error { color: var(--red, #ff5f50); }
+
+.start-project { margin: 0; font-size: 14px; font-weight: 600; color: var(--mesa-text); }
+.start-project:empty { display: none; }
+
+.is-sim .try-sim, .is-sim .start-lead, .is-manual .try-sim { display: none; }
+.mesa:not(.is-manual) .only-manual, .is-manual .not-manual { display: none; }
+:fullscreen .is-manual:has(#start[hidden]):not(.con-botones) { cursor: none; }
+/* En un paso con botones dibujados el puntero hace falta para accionarlos. */
+.con-botones #projection { cursor: pointer; touch-action: none; }
+.start-help summary, .try-sim {
+  cursor: pointer;
+  color: var(--mesa-soft);
+  font-size: 15px;
+  padding-block: 8px;
+}
+.try-sim { text-underline-offset: 4px; }
+.start-help summary:hover, .try-sim:hover { color: #fff; }
+.start-keys {
+  margin: 8px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--mesa-edge);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 24px;
+  font-size: 13px;
+  color: var(--mesa-faint);
+}
+.start-keys > div { display: flex; align-items: center; gap: 10px; }
+.start-keys dt, .start-keys dd { margin: 0; }
+.start-keys kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--mesa-edge);
+  border-radius: var(--radius-card);
+  font: 600 12px/1 var(--font, "Source Sans 3", system-ui, sans-serif);
+  color: var(--mesa-soft);
+}
+
+@media (max-width: 480px) {
+  .start h1 { font-size: 32px; }
+  .start-keys { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mesa .button { transition: none; }
+}

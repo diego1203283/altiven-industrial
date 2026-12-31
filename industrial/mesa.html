@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Altiven Industrial: mesa</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/mesa.css">
+  <script type="module" src="src/apps/mesa.js"></script>
+</head>
+<body class="mesa">
+  <canvas id="bench" class="layer"></canvas>
+  <canvas id="projection" class="layer"></canvas>
+  <video id="camera" playsinline muted hidden></video>
+
+  <section id="start" class="start" aria-labelledby="start-title">
+    <div class="start-card">
+      <header class="start-brand">
+        <span class="av-lockup" role="img" aria-label="Altiven Industrial"><img class="av-logo" src="assets/altiven-logo.svg" alt="" width="176" height="44"><span class="av-desc">Industrial</span></span>
+      </header>
+
+      <h1 id="start-title">Mesa de ensamblaje</h1>
+      <p class="start-lead">Lleva esta ventana a la pantalla del proyector y presiona Empezar.</p>
+
+      <p id="start-sim" class="start-sim" hidden>
+        <strong>Modo simulado.</strong> Arrastra las piezas con el mouse. Mantén presionado para pellizcar y usa la rueda para girar.
+      </p>
+
+      <p id="start-manual" class="start-sim" hidden>
+        <strong>Modo manual, sin cámara.</strong> La guía se proyecta sobre la mesa y tú confirmas cada paso. La mesa no comprueba lo que haces.
+      </p>
+      <p id="start-project" class="start-project"></p>
+
+      <div class="start-actions">
+        <button id="start-full" class="button is-primary" type="button">Empezar en pantalla completa</button>
+        <button id="start-window" class="button" type="button">Empezar en esta ventana</button>
+      </div>
+      <p id="start-status" class="start-status" role="status" aria-live="polite"></p>
+
+      <a class="try-sim" href="mesa.html?simulado">Probar sin cámara</a>
+      <a class="try-sim" href="mesa.html?manual">Proyectar sin cámara y confirmar a mano</a>
+      <details class="start-help">
+      <summary>Atajos del teclado</summary>
+      <dl class="start-keys" aria-label="Teclas">
+        <div><dt><kbd>F</kbd></dt><dd>Pantalla completa</dd></div>
+        <div class="only-manual"><dt><kbd>Espacio</kbd></dt><dd>Confirmar el paso (o Enter)</dd></div>
+        <div class="only-manual"><dt><kbd>C</kbd></dt><dd>Patrón de encuadre</dd></div>
+        <div class="only-manual"><dt><kbd>L</kbd></dt><dd>Regla de escala</dd></div>
+        <div class="not-manual"><dt><kbd>C</kbd></dt><dd>Calibrar</dd></div>
+        <div class="not-manual"><dt><kbd>M</kbd></dt><dd>Calibrar a mano</dd></div>
+        <div class="not-manual"><dt><kbd>B</kbd></dt><dd>Capturar zona activa o mesa vacía</dd></div>
+        <div><dt><kbd>N</kbd></dt><dd>Dar por bueno el paso</dd></div>
+        <div><dt><kbd>P</kbd></dt><dd>Paso anterior</dd></div>
+        <div><dt><kbd>R</kbd></dt><dd>Siguiente unidad</dd></div>
+        <div><dt><kbd>A</kbd></dt><dd>Nivel de ayuda</dd></div>
+        <div class="not-manual"><dt><kbd>D</kbd></dt><dd>Ver detecciones</dd></div>
+        <div><dt><kbd>V</kbd></dt><dd id="start-sound">Sonido: apagado</dd></div>
+      </dl>
+      </details>
+    </div>
+  </section>
+</body>
+</html>

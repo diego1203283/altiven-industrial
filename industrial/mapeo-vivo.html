@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Altiven Industrial: vista en vivo del mapeo</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; color: #ecf1f5; overflow: hidden; color-scheme: dark; }
+    canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; touch-action: none; }
+    #aviso { position: fixed; inset: 0; display: grid; place-content: center; gap: 8px; text-align: center; font-size: 17px; pointer-events: none; }
+    #aviso small { color: #9aa3ae; font-size: 13.5px; line-height: 1.6; }
+    :fullscreen { cursor: none; }
+    :fullscreen .con-botones { cursor: pointer; }
+  </style>
+  <script type="module" src="src/apps/mapeo-vivo.js"></script>
+</head>
+<body>
+  <canvas id="vivo" aria-label="Proyección en vivo del paso que se edita"></canvas>
+  <div id="aviso" role="status"><span>Esperando al editor: abre «Mapeo del paso».</span><small>F11 o doble clic: pantalla completa · C: ajustar encuadre con flechas, + y −<br>Es un ensayo: no arma unidades ni guarda registros.</small></div>
+</body>
+</html>

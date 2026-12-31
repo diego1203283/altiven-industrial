@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Altiven Industrial · Accesos</title>
+  <meta name="description" content="Accesos a Altiven Industrial: ensamblaje guiado con proyector y cámara, en el navegador.">
+  <style>
+    :root { color-scheme: light; --tinta: #14161a; --suave: #5b616b; --linea: #dcdfe4; --acento: #d9e55a; --fondo: #f5f5f3; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--tinta); background: var(--fondo); }
+    header { background: #14161a; color: #fff; padding: 20px 24px; }
+    header b { letter-spacing: .04em; }
+    header span { color: #9aa0a8; margin-left: 10px; font-size: 13px; letter-spacing: .12em; }
+    main { max-width: 880px; margin: 0 auto; padding: 32px 24px 48px; }
+    h1 { font-size: 28px; margin: 0 0 6px; }
+    .intro { color: var(--suave); margin: 0 0 28px; }
+    .rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+    a.tarjeta { display: block; padding: 18px; background: #fff; border: 1px solid var(--linea); border-radius: 8px; color: inherit; text-decoration: none; }
+    a.tarjeta:hover, a.tarjeta:focus-visible { border-color: var(--tinta); outline: none; }
+    a.tarjeta.principal { background: var(--acento); border-color: var(--acento); }
+    a.tarjeta strong { display: block; font-size: 18px; margin-bottom: 4px; }
+    a.tarjeta small { color: var(--suave); }
+    a.tarjeta.principal small { color: #3b3f12; }
+    h2 { font-size: 18px; margin: 36px 0 10px; }
+    ul { padding-left: 20px; color: var(--suave); }
+    code { background: #e9eaec; padding: 1px 5px; border-radius: 4px; font-size: 14px; }
+    footer { color: var(--suave); font-size: 13px; text-align: center; padding: 0 24px 32px; }
+  </style>
+</head>
+<body>
+  <header><b>ALTIVEN</b><span>INDUSTRIAL</span></header>
+  <main>
+    <h1>Accesos</h1>
+    <p class="intro">Ensamblaje guiado sobre una mesa con proyector y cámara. Funciona en el navegador, sin
+      cuenta ni contraseña. Usa Google Chrome o Microsoft Edge.</p>
+
+    <div class="rejilla">
+      <a class="tarjeta principal" href="https://diego1203283.github.io/altiven-industrial/industrial/operador.html">
+        <strong>Inicio (operador)</strong><small>Ensamblar, tablero, historial y estación</small></a>
+      <a class="tarjeta" href="https://diego1203283.github.io/altiven-industrial/industrial/editor.html">
+        <strong>Editor y Mapeo</strong><small>Crear secuencias y dibujar lo que se proyecta</small></a>
+      <a class="tarjeta" href="https://diego1203283.github.io/altiven-industrial/industrial/editor.html#convencional">
+        <strong>Editor convencional</strong><small>Piezas, contenedores y pasos</small></a>
+      <a class="tarjeta" href="https://diego1203283.github.io/altiven-industrial/industrial/mesa.html?simulado">
+        <strong>Mesa simulada</strong><small>Probar sin cámara: el ratón es la mano</small></a>
+      <a class="tarjeta" href="https://diego1203283.github.io/altiven-industrial/industrial/mesa.html?manual">
+        <strong>Mesa para proyector</strong><small>Sin cámara; se avanza con Espacio, Enter o botones proyectados</small></a>
+      <a class="tarjeta" href="https://diego1203283.github.io/altiven-industrial/industrial/mapeo-vivo.html">
+        <strong>Vista en vivo del Mapeo</strong><small>Abrir en la pantalla del proyector mientras editas</small></a>
+    </div>
+
+    <h2>Antes de empezar</h2>
+    <ul>
+      <li>Lo que crees se guarda <b>solo en este navegador</b> y en esta computadora; no se sube a ningún
+        servidor. Para llevarlo a otra computadora usa <b>Exportar</b> en el editor e <b>Importar</b> en la otra.</li>
+      <li>La cámara es opcional. Si la usas, el navegador pedirá permiso; la imagen no sale de tu equipo.</li>
+      <li>Para el proyector: abre la mesa en esa pantalla y pulsa <b>Empezar en pantalla completa</b>.</li>
+      <li>Borrar los datos del navegador para este sitio borra tus secuencias: exporta antes.</li>
+    </ul>
+
+    <h2>Abrir esta página desde tu computadora</h2>
+    <ul>
+      <li>Puedes guardar este archivo y abrirlo con doble clic: los enlaces llevan siempre a la dirección
+        pública <code>https://diego1203283.github.io/altiven-industrial/</code>, así que necesitan internet
+        para cargar la aplicación.</li>
+    </ul>
+  </main>
+  <footer>Altiven Industrial · versión web estática</footer>
+</body>
+</html>

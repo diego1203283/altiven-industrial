@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Altiven Industrial: editor de secuencias</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/editor.css">
+  <link rel="stylesheet" href="css/mapeo.css">
+  <!-- Mapeo es la vista de entrada: se decide antes del primer cuadro para que no parpadee el editor convencional. -->
+  <script>if (location.hash !== '#convencional' && !/[?&]vista=convencional/.test(location.search)) document.documentElement.classList.add('arranca-mapeo');</script>
+  <script type="module" src="src/apps/editor.js"></script>
+</head>
+<body>
+  <header id="topbar">
+    <a id="back" class="btn is-ghost" href="operador.html" title="Volver a operador"><span data-icon="back"></span><span class="label">Volver a operador</span></a>
+    <span class="mark av-lockup"><img class="av-logo" src="assets/altiven-logo.svg" alt="Altiven" width="128" height="32"><span class="av-desc">Industrial</span></span>
+    <div class="title">
+      <input id="product" autocomplete="off" aria-label="Nombre del producto" spellcheck="false">
+      <p class="meta"><span id="saved" class="saved">Guardado</span><span id="version" class="badge"></span><span id="stats"></span></p>
+    </div>
+    <div class="tools">
+      <button id="undo" class="btn is-icon is-ghost" type="button" title="Deshacer (Ctrl+Z)" aria-label="Deshacer" data-icon="undo"></button>
+      <button id="redo" class="btn is-icon is-ghost" type="button" title="Rehacer (Ctrl+Mayús+Z)" aria-label="Rehacer" data-icon="redo"></button>
+      <details id="file-menu" class="menu">
+        <summary class="btn is-ghost" title="Archivo"><span data-icon="file"></span><span class="label">Archivo</span></summary>
+        <div class="menu-body">
+          <button id="new" type="button">Secuencia en blanco</button>
+          <button id="active-project" type="button">Abrir secuencia activa</button>
+          <button id="example" type="button">Cargar el ejemplo</button>
+          <button id="draft-open" type="button">Crear desde texto o CSV…</button>
+          <button id="translate-open" type="button">Traducciones…</button>
+          <button id="save" type="button" title="Ctrl + S">Guardar</button>
+          <button id="import" type="button">Importar…</button>
+          <button id="export" type="button">Exportar</button>
+          <button id="help" type="button">Atajos de teclado</button>
+        </div>
+      </details>
+      <button id="wizard-open" class="btn" type="button" title="Nueva secuencia"><span data-icon="plus"></span><span class="label">Nueva secuencia</span></button>
+      <input id="import-file" type="file" accept=".json,application/json" hidden>
+      <button id="map-save-top" class="btn" type="button" title="Guardar (Ctrl + S)">Guardar</button>
+      <details id="try-menu" class="menu">
+        <summary class="btn"><span data-icon="play"></span><span class="label">Probar</span><span data-icon="chevron"></span></summary>
+        <div class="menu-body">
+          <button id="play" type="button"><span data-icon="play"></span><span>Ver recorrido</span></button>
+          <button id="simulate" type="button"><span data-icon="pointer"></span><span id="simulate-label">Simular con mouse</span></button>
+          <button id="to-table" type="button"><span data-icon="screen"></span><span>Enviar a mesa</span></button>
+        </div>
+      </details>
+      <button id="publish" class="btn" type="button">Publicar</button>
+      <button id="project-open" class="btn is-primary" type="button" title="Proyectar la guía sobre la mesa"><span data-icon="screen"></span><span>PROYECTAR</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section id="left" aria-label="Pasos">
+      <h2>Pasos <small id="count"></small></h2>
+      <ol id="steps"></ol>
+      <details id="add-menu">
+        <summary class="btn"><span data-icon="plus"></span>Agregar paso</summary>
+        <div id="add"></div>
+      </details>
+    </section>
+
+    <section id="center" aria-label="Mesa vista desde arriba">
+      <div class="canvas-bar">
+        <button id="map-enter" class="btn is-primary" type="button" title="Dibuja formas, textos, señales y botones sobre la mesa en cada paso"><span data-icon="layers"></span><span>Mapeo del paso</span></button>
+        <button id="demo" class="btn is-teach" type="button" title="Arma una unidad en la mesa: cada pieza que dejes se vuelve un paso"><span data-icon="hand"></span><span id="demo-label">Enseñar con las manos</span></button>
+        <p id="station-state" class="station-state"></p>
+        <span class="spacer"></span>
+        <button id="grid-toggle" class="btn is-icon is-ghost" type="button" aria-pressed="false" title="Cuadrícula de 5 cm" aria-label="Mostrar cuadrícula" data-icon="grid"></button>
+        <details id="problems-box" class="menu">
+          <summary id="problems-title" class="pill"></summary>
+          <div class="menu-body"><ul id="problems"></ul></div>
+        </details>
+      </div>
+      <div class="stage-box">
+        <div class="stage">
+          <canvas id="table" width="1000" height="625" tabindex="0" aria-label="Plano de la mesa. Las posiciones también se pueden escribir en Propiedades."></canvas>
+          <div id="float" class="float" hidden></div>
+        </div>
+        <p id="status" role="status"></p>
+      </div>
+      <p id="table-hint" class="hint"></p>
+      <div id="dock">
+        <div id="tray-box">
+          <div id="tray" aria-label="Bandeja de piezas"></div>
+        </div>
+        <div id="run-bar" hidden>
+          <div class="run-actions">
+            <div id="sim-bar">
+              <button id="sim-back" class="btn" type="button">Paso anterior</button>
+              <button id="sim-force" class="btn" type="button">Dar por bueno</button>
+              <button id="sim-evidence" class="btn" type="button" hidden>Simular lectura</button>
+              <button id="sim-restart" class="btn" type="button">Reiniciar</button>
+            </div>
+            <button id="run-exit" class="btn is-primary" type="button">Salir</button>
+          </div>
+          <ol id="sim-log" aria-live="polite"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="right" aria-label="Propiedades">
+      <div class="props-col">
+        <h2 id="props-title">Propiedades</h2>
+        <div id="props"></div>
+      </div>
+      <div class="extra-col">
+        <details id="pieces-box" class="section"><summary>Piezas</summary><div id="pieces"></div></details>
+        <details id="station-box" class="section"><summary>Mesa y contenedores</summary><div id="station"></div></details>
+      </div>
+    </section>
+  </main>
+
+  <section id="mapping" hidden aria-label="Mapeo del paso">
+    <aside id="map-left" class="map-side" aria-label="Crear">
+      <details id="map-project-box" class="section"><summary>Proyecto</summary><div>
+        <label class="field"><span>Nombre del producto</span><input id="map-product" autocomplete="off" spellcheck="false" maxlength="120"></label>
+        <div class="map-duo">
+          <button id="map-save" class="btn is-primary" type="button" title="Ctrl + S">Guardar</button>
+          <button id="map-export" class="btn" type="button">Exportar JSON</button>
+          <button id="map-open" class="btn" type="button">Abrir JSON…</button>
+          <button id="map-dxf" class="btn" type="button" title="Dibujo de CAD en DXF ASCII">Importar DXF…</button>
+          <button id="map-blank" class="btn" type="button">Nuevo</button>
+          <button id="map-recover" class="btn" type="button" title="El trabajo que había antes de abrir otro proyecto">Recuperar</button>
+        </div>
+        <label class="field"><span>Guardados en este navegador</span><select id="map-stored"></select></label>
+        <button id="map-stored-go" class="btn" type="button">Abrir guardado</button>
+      </div></details>
+      <details class="section" open><summary>Crear elementos</summary><div id="map-tools" role="group" aria-label="Herramientas"></div></details>
+      <details class="section"><summary>Calco foto</summary><div><div id="map-trace" class="map-stack"></div><div id="map-camera" class="map-stack"></div></div></details>
+      <input id="map-image-file" type="file" accept="image/*" hidden>
+      <input id="map-video-file" type="file" accept="video/mp4,video/webm,.mp4,.webm" hidden>
+      <input id="map-trace-file" type="file" accept="image/*" hidden>
+      <input id="map-dxf-file" type="file" accept=".dxf" hidden>
+    </aside>
+    <div id="map-center">
+      <div class="map-bar">
+        <button id="map-exit" class="btn is-ghost" type="button" title="Editor convencional: enseñar con las manos, recorrido simulado, piezas y mesa (editor.html#convencional)"><span data-icon="back"></span><span class="label">Editor convencional</span></button>
+        <div class="map-nav">
+          <button id="map-prev" type="button" title="Paso anterior (Re Pág)" aria-label="Paso anterior" data-icon="chevron"></button>
+          <span id="map-count"></span>
+          <input id="map-step-name" aria-label="Nombre del paso" autocomplete="off" spellcheck="false" maxlength="160">
+          <button id="map-next" type="button" title="Paso siguiente (Av Pág)" aria-label="Paso siguiente" data-icon="chevron"></button>
+        </div>
+        <button id="map-add-step" class="btn" type="button" title="Crear un paso visual después de este"><span data-icon="plus"></span>Paso</button>
+        <span class="spacer"></span>
+        <button id="map-grid" class="btn is-icon is-ghost" type="button" aria-pressed="false" title="Rejilla con imán a 1 cm (G)" aria-label="Rejilla" data-icon="grid"></button>
+        <button id="map-play" class="btn is-icon is-ghost" type="button" aria-pressed="true" title="Ver las animaciones" aria-label="Ver las animaciones" data-icon="play"></button>
+        <button id="map-full" class="btn is-icon is-ghost" type="button" title="Pantalla completa (F11)" aria-label="Pantalla completa" data-icon="full"></button>
+      </div>
+      <div id="map-stage">
+        <canvas id="map-canvas" tabindex="0" aria-label="Plano de proyección. Lo negro no se proyecta."></canvas>
+        <div id="map-empty" hidden><strong>Todavía no hay pasos</strong><p>Ponle nombre al producto y crea un paso visual. No necesita ninguna pieza.</p><input id="map-empty-product" aria-label="Nombre del producto" placeholder="Nombre del producto" autocomplete="off" spellcheck="false" maxlength="120"><button id="map-empty-new" class="btn is-primary" type="button">Crear paso visual</button></div>
+      </div>
+      <div class="map-foot"><p id="map-hint"></p>
+        <span class="map-zoomer">
+          <button id="map-zoom-out" class="btn is-icon is-ghost" type="button" title="Alejar (Ctrl + rueda)" aria-label="Alejar" data-icon="minus"></button>
+          <button id="map-zoom" type="button" title="Ver todo el plano (Z)">100 %</button>
+          <button id="map-zoom-in" class="btn is-icon is-ghost" type="button" title="Acercar (Ctrl + rueda)" aria-label="Acercar" data-icon="plus"></button>
+        </span>
+      </div>
+    </div>
+    <aside id="map-right" class="map-side" aria-label="Paneles del paso">
+      <details id="map-props-box" class="section" open><summary>Propiedades</summary><div id="map-props"></div></details>
+      <details id="map-seq-box" class="section" open><summary>Secuencia</summary><div>
+        <ol id="map-steps" class="map-list"></ol>
+        <button id="map-new-step" class="btn is-primary" type="button"><span data-icon="plus"></span>Paso visual</button>
+        <label class="field"><span>Copiar elementos a</span><select id="map-copy-to"></select></label>
+        <button id="map-copy" class="btn" type="button">Copiar todo</button>
+      </div></details>
+      <details id="map-plc-box" class="section"><summary>PLC</summary><div id="map-plc" class="map-stack"></div></details>
+      <details id="map-layers-box" class="section"><summary>Capas <small id="map-layers-count"></small></summary><div><ul id="map-layers" class="map-list"></ul></div></details>
+      <details class="section"><summary>Proyección</summary><div>
+        <button id="map-live" class="btn" type="button" title="Ventana limpia que muestra cada cambio al momento">Vista en vivo</button>
+        <button id="map-project-go" class="btn is-primary" type="button">Proyectar secuencia…</button>
+        <div id="map-project" style="display:grid;gap:10px"></div>
+      </div></details>
+    </aside>
+    <div id="map-menu" class="menu-body" role="menu" hidden></div>
+  </section>
+
+  <dialog id="wizard" aria-labelledby="wizard-title">
+    <form method="dialog" id="wizard-form">
+      <p class="wizard-steps" id="wizard-dots"></p>
+      <h2 id="wizard-title"></h2>
+      <p id="wizard-sub" class="hint"></p>
+      <div id="wizard-body"></div>
+      <div class="row dialog-actions">
+        <button id="wizard-cancel" class="btn is-ghost" type="button">Cancelar</button>
+        <span class="spacer"></span>
+        <button id="wizard-back" class="btn" type="button">Atrás</button>
+        <button id="wizard-next" class="btn is-primary" type="button">Siguiente</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="project" aria-labelledby="project-title">
+    <h2 id="project-title">Proyectar</h2>
+    <p id="project-table" class="station-state"></p>
+    <div class="project-grid">
+      <div class="project-options">
+        <label class="field"><span>Para qué</span><select id="project-env" aria-describedby="project-env-hint"></select></label>
+        <p id="project-env-hint" class="hint"></p>
+        <label class="field"><span>Cómo se sigue el trabajo</span><select id="project-mode" aria-describedby="project-mode-hint"></select></label>
+        <p id="project-mode-hint" class="hint"></p>
+        <label class="field"><span>Versión</span><select id="project-version"></select></label>
+        <label id="project-variant-field" class="field"><span>Variante</span><select id="project-variant"></select></label>
+        <label class="field"><span>Estación</span><select id="project-station"></select></label>
+        <label class="field"><span>Idioma de la mesa</span><select id="project-lang"></select></label>
+        <p id="project-lang-hint" class="hint is-warn" hidden><span id="project-lang-text"></span> <button id="project-translate" class="link" type="button">Traducir…</button></p>
+      </div>
+      <section aria-labelledby="project-guide-title">
+        <h3 id="project-guide-title">Preparación</h3>
+        <ol id="project-guide"></ol>
+      </section>
+    </div>
+    <p id="project-problem" class="notice is-bad" role="status" hidden></p>
+    <p id="project-msg" class="notice" role="status" hidden></p>
+    <div class="row dialog-actions">
+      <span class="spacer"></span>
+      <button id="project-cancel" class="btn" type="button">Cerrar</button>
+      <button id="project-start" class="btn is-primary" type="button">Proyectar ensayo</button>
+    </div>
+  </dialog>
+
+  <dialog id="draft" aria-labelledby="draft-title">
+    <h2 id="draft-title">Crear desde texto o CSV</h2>
+    <div id="draft-input">
+      <p class="hint">Escribe un paso por línea, o pega un CSV con la columna <b>texto</b> y, si quieres, tipo, pieza, contenedor, angulo, grados, en, control, dispositivo, esperado, min, max y zona.</p>
+      <textarea id="draft-text" rows="10" aria-label="Proceso en texto o CSV" placeholder="Coloca la placa base&#10;Coloca el puente en vertical&#10;Aprieta el tornillo media vuelta&#10;Revisa el ensamble"></textarea>
+      <div class="row">
+        <button id="draft-load" class="btn" type="button">Abrir archivo…</button>
+        <input id="draft-file" type="file" accept=".csv,.txt,.tsv,text/csv,text/plain" hidden>
+        <span class="spacer"></span>
+        <label class="inline-field"><span>Idioma del texto</span><select id="draft-lang"><option value="es">Español</option><option value="en">English</option></select></label>
+      </div>
+      <p class="hint">«Interpretar» trabaja en este equipo, sin red. «Proponer con IA» envía este texto al servicio de IA configurado, solo cuando lo presionas.</p>
+    </div>
+    <div id="draft-review" hidden><ol id="draft-steps" class="review"></ol></div>
+    <p id="draft-msg" class="notice" role="status" hidden></p>
+    <div class="row dialog-actions">
+      <button id="draft-cancel" class="btn is-ghost" type="button">Cancelar</button>
+      <span class="spacer"></span>
+      <button id="draft-ai" class="btn" type="button">Proponer con IA</button>
+      <button id="draft-parse" class="btn is-primary" type="button">Interpretar</button>
+      <button id="draft-back" class="btn" type="button" hidden>Volver al texto</button>
+      <button id="draft-create" class="btn" type="button" hidden>Empezar otra secuencia</button>
+      <button id="draft-append" class="btn is-primary" type="button" hidden>Agregar al final</button>
+    </div>
+  </dialog>
+
+  <dialog id="translate" aria-labelledby="translate-title">
+    <h2 id="translate-title">Traducciones</h2>
+    <div class="row">
+      <label class="inline-field"><span>Traducir a</span><select id="translate-lang"></select></label>
+      <span class="spacer"></span>
+      <button id="translate-local" class="btn" type="button">Sugerir sin conexión</button>
+      <button id="translate-ai" class="btn" type="button">Sugerir con IA</button>
+    </div>
+    <p class="hint">«Sugerir con IA» envía las instrucciones sin traducir al servicio de IA configurado, solo cuando lo presionas.</p>
+    <ol id="translate-list" class="review is-pairs"></ol>
+    <p id="translate-msg" class="notice" role="status" hidden></p>
+    <div class="row dialog-actions">
+      <span class="spacer"></span>
+      <button id="translate-cancel" class="btn" type="button">Cancelar</button>
+      <button id="translate-save" class="btn is-primary" type="button">Guardar traducciones</button>
+    </div>
+  </dialog>
+
+  <dialog id="dxf" aria-labelledby="dxf-title">
+    <h2 id="dxf-title">Importar DXF</h2>
+    <div class="dxf-grid">
+      <div>
+        <label class="field"><span>Escala</span><select id="dxf-mode"><option value="mm">Tamaño real en la mesa</option><option value="ajustar">Ajustar al plano</option></select></label>
+        <label class="field"><span>Unidad del dibujo</span><select id="dxf-unit"></select></label>
+        <label class="check"><span>Unir líneas conectadas en un solo contorno</span><input id="dxf-join" type="checkbox" checked></label>
+        <div class="field"><span>Capas</span><div id="dxf-layers"></div></div>
+      </div>
+      <div><canvas id="dxf-preview" width="900" height="560" aria-label="Vista previa"></canvas><p id="dxf-info" class="hint" role="status"></p><p id="dxf-skipped" class="hint"></p></div>
+    </div>
+    <div class="row dialog-actions"><span class="spacer"></span>
+      <button id="dxf-cancel" class="btn" type="button">Cancelar</button>
+      <button id="dxf-go" class="btn is-primary" type="button">Importar</button>
+    </div>
+  </dialog>
+
+  <dialog id="who" class="is-small" aria-labelledby="who-title">
+    <form method="dialog" id="who-form">
+      <h2 id="who-title"></h2>
+      <p id="who-text" class="hint"></p>
+      <label class="field"><span>Tu nombre</span><input id="who-name" maxlength="60" required autocomplete="off"></label>
+      <p id="who-error" class="hint" role="alert" hidden></p>
+      <div class="actions">
+        <button id="who-cancel" class="btn" type="button">Cancelar</button>
+        <button id="who-ok" class="btn is-primary" type="submit">Continuar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="ask" class="is-small" aria-labelledby="ask-title">
+    <h2 id="ask-title"></h2>
+    <p id="ask-text" class="hint"></p>
+    <div class="row dialog-actions">
+      <span class="spacer"></span>
+      <button id="ask-cancel" class="btn" type="button">Cancelar</button>
+      <button id="ask-save" class="btn" type="button" hidden>Solo publicar</button>
+      <button id="ask-ok" class="btn is-primary" type="button">Continuar</button>
+    </div>
+  </dialog>
+
+  <dialog id="help-dialog" aria-label="Atajos de teclado">
+    <form method="dialog">
+      <h2>Atajos</h2>
+      <dl class="keys">
+        <dt>Ctrl + Z / Ctrl + Mayús + Z</dt><dd>Deshacer / rehacer</dd>
+        <dt>Ctrl + S</dt><dd>Guardar la versión en este navegador</dd>
+        <dt>R / Mayús + R</dt><dd>Girar la pieza 90° a la derecha / izquierda</dd>
+        <dt>Ctrl + D</dt><dd>Duplicar el paso</dd>
+        <dt>Supr</dt><dd>Quitar el paso</dd>
+        <dt>Flechas</dt><dd>Mover el destino 0.5 cm (con Mayús, 2 cm)</dd>
+        <dt>Alt + arrastrar</dt><dd>Mover sin imán</dd>
+        <dt>Alt + ↑ / ↓ en la lista</dt><dd>Reordenar pasos</dd>
+        <dt>Esc</dt><dd>Salir de la simulación o del recorrido</dd>
+      </dl>
+      <div class="row dialog-actions"><span class="spacer"></span><button class="btn is-primary" type="submit">Entendido</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

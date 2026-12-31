@@ -1,0 +1,179 @@
+{
+  "formato": "stark-industrial",
+  "schema": 1,
+  "estacion": {
+    "nombre": "Estación 1",
+    "anchoCm": 140,
+    "alto": 0.625,
+    "boton": {
+      "x": 0.88,
+      "y": 0.4
+    },
+    "contenedores": [
+      {
+        "id": "c1",
+        "nombre": "A1",
+        "x": 0.13,
+        "y": 0.12,
+        "w": 0.2,
+        "h": 0.15
+      },
+      {
+        "id": "c2",
+        "nombre": "A2",
+        "x": 0.13,
+        "y": 0.3,
+        "w": 0.2,
+        "h": 0.15
+      },
+      {
+        "id": "c3",
+        "nombre": "A3",
+        "x": 0.87,
+        "y": 0.12,
+        "w": 0.2,
+        "h": 0.15
+      }
+    ]
+  },
+  "piezas": [
+    {
+      "id": "base",
+      "nombre": "Placa base",
+      "numero": "DEMO-001",
+      "forma": "rect",
+      "largoCm": 24,
+      "anchoCm": 16,
+      "color": "#2f6fd6"
+    },
+    {
+      "id": "puente",
+      "nombre": "Puente",
+      "numero": "DEMO-002",
+      "forma": "rect",
+      "largoCm": 18,
+      "anchoCm": 5,
+      "color": "#35a853"
+    },
+    {
+      "id": "motor",
+      "nombre": "Motor",
+      "numero": "DEMO-003",
+      "forma": "disc",
+      "largoCm": 9,
+      "anchoCm": 9,
+      "color": "#d93a2b"
+    }
+  ],
+  "secuencia": {
+    "id": "soporte-motor",
+    "producto": "Soporte de motor",
+    "version": 1,
+    "estado": "borrador",
+    "pasos": [
+      {
+        "id": "s1",
+        "tipo": "colocar",
+        "instruccion": {
+          "texto": "Coloca la placa base",
+          "imagen": null
+        },
+        "objetivo": {
+          "pieza": "base",
+          "contenedor": "c1",
+          "x": 0.5,
+          "y": 0.25,
+          "angulo": 0
+        },
+        "verificacion": {
+          "metodo": "persona",
+          "tolCm": 3,
+          "tolGrados": 12,
+          "quietoMs": 700
+        },
+        "alFallar": {
+          "permiteForzar": true
+        }
+      },
+      {
+        "id": "s2",
+        "tipo": "colocar",
+        "instruccion": {
+          "texto": "Monta el puente en vertical",
+          "imagen": null
+        },
+        "objetivo": {
+          "pieza": "puente",
+          "contenedor": "c2",
+          "x": 0.45,
+          "y": 0.25,
+          "angulo": 90
+        },
+        "verificacion": {
+          "metodo": "persona",
+          "tolCm": 2.5,
+          "tolGrados": 12,
+          "quietoMs": 700
+        },
+        "alFallar": {
+          "permiteForzar": true
+        }
+      },
+      {
+        "id": "s3",
+        "tipo": "colocar",
+        "instruccion": {
+          "texto": "Asienta el motor",
+          "imagen": null
+        },
+        "objetivo": {
+          "pieza": "motor",
+          "contenedor": "c3",
+          "x": 0.54,
+          "y": 0.25,
+          "angulo": 0
+        },
+        "verificacion": {
+          "metodo": "persona",
+          "tolCm": 2.5,
+          "tolGrados": 0,
+          "quietoMs": 700
+        },
+        "alFallar": {
+          "permiteForzar": true
+        }
+      },
+      {
+        "id": "s4",
+        "tipo": "girar",
+        "instruccion": {
+          "texto": "Aprieta el motor en sentido horario",
+          "imagen": null
+        },
+        "objetivo": {
+          "x": 0.54,
+          "y": 0.25,
+          "grados": 60
+        },
+        "alFallar": {
+          "permiteForzar": true
+        }
+      },
+      {
+        "id": "s5",
+        "tipo": "confirmar",
+        "instruccion": {
+          "texto": "Revisa el ensamble y confirma",
+          "imagen": null
+        },
+        "objetivo": {
+          "x": 0.72,
+          "y": 0.4
+        },
+        "alFallar": {
+          "permiteForzar": true
+        }
+      }
+    ]
+  }
+}

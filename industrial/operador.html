@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Altiven Industrial</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/industrial.css">
+  <link rel="stylesheet" href="css/historial.css">
+  <script type="module" src="src/ui/central.js"></script>
+  <script type="module" src="src/apps/operador.js"></script>
+</head>
+<body class="op" data-view="home">
+  <div class="app">
+    <header class="topbar">
+      <a class="brand av-lockup" href="operador.html" id="brand" aria-label="Altiven Industrial, inicio">
+        <img class="av-logo" src="assets/altiven-logo.svg" alt="" width="160" height="40">
+        <img class="av-iso" src="assets/mark.svg" alt="" width="32" height="32">
+        <span class="av-desc">Industrial</span>
+      </a>
+
+      <nav class="topnav" aria-label="Secciones" id="topnav">
+        <button class="topnav-item is-current" type="button" data-go="home" aria-current="page">Ensamblar</button>
+        <a class="topnav-item" href="editor.html" target="stark-industrial-editor">Diseñar</a>
+        <button class="topnav-item" type="button" data-go="dashboard">Tablero</button>
+        <button class="topnav-item" type="button" data-go="history">Historial</button>
+      </nav>
+
+      <div class="run-head" id="run-head" hidden>
+        <span class="run-head-product" id="run-product"></span>
+        <span class="env-tag" id="run-env">Ensayo</span>
+        <span class="pill" id="run-pill">En curso</span>
+      </div>
+
+      <div class="topbar-end">
+        <button class="icon-btn" type="button" id="open-station" aria-label="Configurar la estación" aria-controls="drawer" aria-expanded="false" title="Estación">
+          <span data-icon="gear" data-size="22"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================== Inicio ===================== -->
+    <main class="view view-home" id="home">
+      <div class="home-inner">
+        <div class="greeting">
+          <p class="greeting-hello" id="hello">Buenos días</p>
+          <h1 class="greeting-title">¿Qué vamos a ensamblar?</h1>
+        </div>
+
+        <article class="hero card" aria-labelledby="hero-title">
+          <div class="hero-text">
+            <div class="hero-top">
+              <p class="eyebrow" id="hero-eyebrow">Secuencia activa</p>
+              <div class="segmented" role="group" aria-label="Entorno de trabajo" id="environment">
+                <button type="button" data-env="prueba" aria-pressed="true">Ensayo</button>
+                <button type="button" data-env="produccion" aria-pressed="false">Producción</button>
+              </div>
+            </div>
+            <h2 class="hero-title" id="hero-title">Cargando…</h2>
+            <p class="hero-meta" id="hero-meta"></p>
+            <p class="hero-resume" id="hero-resume" hidden></p>
+            <form class="unit-form" id="unit-form" autocomplete="off">
+              <label class="field" id="unit-variant-box" hidden><span>Variante</span><select id="unit-variant"></select></label>
+              <label class="field"><span>N.º de serie</span><input id="unit-serie" maxlength="60" placeholder="Escanea o escribe"></label>
+              <label class="field"><span>Orden</span><input id="unit-orden" maxlength="60"></label>
+              <label class="field"><span>Operador</span><input id="unit-operador" maxlength="60"></label>
+            </form>
+            <p class="unit-note" id="unit-note" hidden><span id="unit-note-text"></span> <button class="link-btn link-quiet" type="button" id="unit-discard">Descartar</button></p>
+            <p class="env-note" id="env-note" role="status" hidden></p>
+            <div class="hero-actions">
+              <button class="btn btn-primary btn-lg" type="button" id="start">
+                <span id="start-label">Iniciar ensamblaje</span><span data-icon="arrow"></span>
+              </button>
+              <button class="btn btn-secondary btn-lg" type="button" id="project-manual">Proyectar sin cámara</button>
+              <button class="btn btn-ghost btn-lg" type="button" id="try-sim">Simular</button>
+            </div>
+            <p class="hero-note" id="hero-note" role="status"></p>
+          </div>
+          <div class="hero-visual" id="preview" aria-hidden="true"></div>
+        </article>
+
+        <div class="home-links">
+          <button class="link-btn" type="button" id="change-seq"><span data-icon="swap"></span>Cambiar secuencia</button>
+          <a class="link-btn" href="editor.html#nueva" target="stark-industrial-editor"><span data-icon="plus"></span>Crear secuencia</a>
+        </div>
+      </div>
+
+      <footer class="home-foot">
+        <span class="status-dot" id="foot-dot"></span>
+        <span id="link" role="status">Mesa sin abrir</span>
+        <span class="foot-sep" aria-hidden="true">·</span>
+        <span id="foot-station">Estación 1</span>
+        <span class="foot-sep" aria-hidden="true">·</span>
+        <button class="link-btn link-quiet" type="button" data-open-station>Configurar</button>
+      </footer>
+    </main>
+
+    <!-- ===================== Ensamblaje ===================== -->
+    <main class="view view-run" id="run" hidden>
+      <div class="run-top">
+        <div class="run-count"><strong id="run-step">Paso 1</strong> <span id="run-of">de 5</span></div>
+        <div class="progress" role="progressbar" aria-label="Avance de la unidad" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="run-progress"><span id="run-bar"></span></div>
+        <div class="run-time"><span data-icon="clock" data-size="18"></span><span id="run-time">0:00</span></div>
+      </div>
+
+      <div class="run-main">
+        <section class="stage" aria-label="Imagen de la mesa">
+          <canvas id="cam" width="960" height="600"></canvas>
+          <div class="stage-empty" id="stage-empty">
+            <span data-icon="camera" data-size="28"></span>
+            <p id="stage-empty-text">Sin imagen de la mesa</p>
+          </div>
+          <span class="stage-tag" id="stage-tag" hidden>Diagnóstico</span>
+        </section>
+
+        <section class="guide" aria-live="polite">
+          <div class="guide-step" id="guide-step">
+            <span class="guide-num" id="guide-num">1</span>
+            <span class="guide-kind" id="guide-kind"></span>
+          </div>
+          <h2 class="guide-text" id="guide-text">Preparando</h2>
+          <div class="callout" id="callout">
+            <span class="callout-icon" data-icon="info" id="callout-icon"></span>
+            <div class="callout-body">
+              <p class="callout-title" id="callout-title"></p>
+              <p class="callout-text" id="callout-text"></p>
+            </div>
+          </div>
+          <div class="control-panel" id="control-panel" hidden></div>
+          <button class="btn btn-primary btn-lg confirm-manual" type="button" id="confirm-manual" aria-describedby="callout-title callout-text" hidden><span data-icon="check"></span>Confirmar paso</button>
+          <p id="step-error" class="sr-only" role="alert"></p>
+          <div class="guide-actions" id="guide-actions"></div>
+          <div class="hold" id="hold" hidden><span id="hold-bar"></span></div>
+        </section>
+      </div>
+
+      <div class="run-bottom">
+        <div class="seq" id="seq">
+          <div class="seq-head">
+            <span class="seq-title" id="title">Secuencia</span>
+            <button class="link-btn link-quiet" type="button" id="seq-toggle" aria-expanded="false" hidden><span id="seq-toggle-label">Ver todas</span><span data-icon="down" data-size="16"></span></button>
+          </div>
+          <ol class="seq-list" id="steps"></ol>
+        </div>
+        <div class="run-tools">
+          <button class="btn btn-ghost" type="button" data-go="home"><span data-icon="home"></span>Inicio</button>
+          <button class="btn btn-secondary" type="button" id="btn-back" data-needs-mesa><span data-icon="back"></span>Paso anterior</button>
+          <div class="menu-wrap">
+            <button class="btn btn-secondary" type="button" id="options" aria-haspopup="menu" aria-expanded="false" aria-controls="options-menu"><span data-icon="more"></span>Opciones</button>
+            <div class="menu" id="options-menu" role="menu" hidden>
+              <button class="menu-item" role="menuitem" type="button" id="opt-force" data-needs-mesa><span data-icon="check"></span><span>Confirmar sin verificar</span></button>
+              <button class="menu-item" role="menuitem" type="button" id="opt-restart" data-needs-mesa><span data-icon="restart"></span><span>Reiniciar unidad</span></button>
+              <hr class="menu-sep">
+              <button class="menu-item" role="menuitemcheckbox" type="button" id="btn-help" data-needs-mesa aria-checked="false"><span data-icon="help"></span><span id="btn-help-label">Ayuda: principiante</span></button>
+              <button class="menu-item" role="menuitemcheckbox" type="button" id="btn-sound" data-needs-mesa aria-checked="false"><span data-icon="sound"></span><span id="btn-sound-label">Sonido apagado</span></button>
+              <button class="menu-item" role="menuitemcheckbox" type="button" id="btn-debug" data-needs-mesa aria-checked="false"><span data-icon="pulse"></span><span>Diagnóstico</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===================== Final ===================== -->
+    <main class="view view-done" id="done" hidden>
+      <div class="done-inner">
+        <span class="done-check" data-icon="check" data-size="40"></span>
+        <p class="eyebrow">Ensamblaje completado</p>
+        <h1 class="done-title" id="done-product"></h1>
+        <dl class="done-stats">
+          <div><dt>Tiempo</dt><dd id="done-time">0:00</dd></div>
+          <div><dt>Pasos</dt><dd id="done-steps">0</dd></div>
+          <div><dt>Errores</dt><dd id="done-errors">0</dd></div>
+        </dl>
+        <p class="done-warn" id="done-forced" hidden></p>
+        <div class="done-actions">
+          <button class="btn btn-primary btn-lg" type="button" id="again" data-needs-mesa>Ensamblar otra unidad<span data-icon="arrow"></span></button>
+          <button class="btn btn-secondary btn-lg" type="button" id="done-label">Imprimir etiqueta</button>
+          <button class="btn btn-secondary btn-lg" type="button" id="done-detail">Ver detalle de unidad</button>
+          <button class="btn btn-ghost btn-lg" type="button" data-go="home">Volver al inicio</button>
+        </div>
+        <ol class="done-list" id="done-list" aria-label="Resultado por paso"></ol>
+        <p class="done-runs" id="runs"></p>
+      </div>
+    </main>
+
+    <!-- ===================== Historial ===================== -->
+    <section id="history" class="view view-history" hidden></section>
+    <section id="dashboard" class="view view-dashboard" hidden aria-label="Tablero en vivo"></section>
+  </div>
+
+  <!-- ===================== Estación ===================== -->
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="drawer" id="drawer" aria-label="Estación" aria-hidden="true" role="dialog" aria-modal="true" inert>
+    <div class="drawer-head">
+      <div>
+        <p class="eyebrow">Estación</p>
+        <h2 class="drawer-title" id="station-name">Estación 1</h2>
+      </div>
+      <button class="icon-btn" type="button" id="close-station" aria-label="Cerrar"><span data-icon="close"></span></button>
+    </div>
+    <p class="drawer-status" id="station">Abre la mesa para configurar la estación.</p>
+
+    <div class="drawer-body">
+      <details class="sect hw-only" id="sect-camera">
+        <summary><span data-icon="camera"></span><span class="sect-title">Cámara</span><span class="sect-state" id="sect-camera-state"></span><span class="sect-chev" data-icon="chevron" data-size="16"></span></summary>
+        <div class="sect-body">
+          <label class="field"><span>Cámara</span><select id="camera-select" class="select camera-only" data-needs-mesa></select></label>
+          <div class="btn-row">
+            <button class="btn btn-secondary" type="button" id="view-camera" data-needs-mesa><span data-icon="eye"></span>Ver imagen</button>
+            <button class="btn btn-secondary camera-only" type="button" data-command="mirror" data-needs-mesa>Sin proyector (espejo)</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="sect hw-only" id="sect-area">
+        <summary><span data-icon="area"></span><span class="sect-title">Área de trabajo</span><span class="sect-state" id="sect-area-state"></span><span class="sect-chev" data-icon="chevron" data-size="16"></span></summary>
+        <div class="sect-body">
+          <p class="sect-text" id="area-text">Alinea la cámara con la mesa para que las indicaciones caigan en su lugar.</p>
+          <div class="btn-row">
+            <button class="btn btn-secondary camera-only" type="button" data-command="calibrate" data-needs-mesa>Calibrar</button>
+            <button class="btn btn-secondary camera-only" type="button" id="calibrate-manual" data-needs-mesa>Calibrar a mano</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="sect manual-only" id="sect-framing" hidden>
+        <summary><span data-icon="area"></span><span class="sect-title">Encuadre del proyector</span><span class="sect-state" id="sect-framing-state"></span><span class="sect-chev" data-icon="chevron" data-size="16"></span></summary>
+        <div class="sect-body">
+          <p class="sect-text">Sin cámara la mesa no se corrige sola. Ajusta el patrón al borde de la mesa y comprueba la escala con una regla.</p>
+          <div class="btn-row">
+            <button class="btn btn-secondary" type="button" data-command="framing" data-needs-mesa>Ajustar encuadre</button>
+            <button class="btn btn-secondary" type="button" data-command="ruler" data-needs-mesa>Regla de escala</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="sect" id="sect-recog">
+        <summary><span data-icon="layers"></span><span class="sect-title">Reconocimiento</span><span class="sect-state" id="sect-recog-state"></span><span class="sect-chev" data-icon="chevron" data-size="16"></span></summary>
+        <div class="sect-body">
+          <p class="sect-text" id="sensor"></p>
+          <div class="teach-tools hw-only" id="teach-tools">
+            <button class="btn btn-secondary camera-only" type="button" id="capture-background" data-command="background" data-needs-mesa>Capturar mesa vacía</button>
+            <button id="capture-full" class="btn btn-secondary camera-only" type="button" data-command="background-full" data-needs-mesa hidden>Capturar mesa completa para enseñar piezas</button>
+            <div class="teach-row">
+              <label class="field"><span>Pieza</span><select id="teach-part" class="select camera-only" data-needs-mesa></select></label>
+              <button id="teach" class="btn btn-secondary camera-only" type="button" data-needs-mesa>Enseñar</button>
+            </div>
+          </div>
+          <ul class="parts" id="taught"></ul>
+        </div>
+      </details>
+
+      <details class="sect" id="sect-settings">
+        <summary><span data-icon="sliders"></span><span class="sect-title">Ajustes</span><span class="sect-chev" data-icon="chevron" data-size="16"></span></summary>
+        <div class="sect-body">
+          <div class="toggle-row">
+            <span><strong>Sonido</strong><small>Un tono al tomar, terminar o equivocarse</small></span>
+            <button class="switch" type="button" role="switch" aria-checked="false" id="set-sound" data-needs-mesa aria-label="Sonido"></button>
+          </div>
+          <div class="toggle-row">
+            <span><strong>Modo experto</strong><small>La mesa solo proyecta el objetivo y los errores</small></span>
+            <button class="switch" type="button" role="switch" aria-checked="false" id="set-help" data-needs-mesa aria-label="Modo experto"></button>
+          </div>
+          <p class="sect-label">Conservar el historial</p>
+          <p class="sect-text">Por defecto se guarda todo. Si pones un límite, las unidades que lo pasen se borran al registrar la siguiente. Descarga el reporte antes si lo necesitas.</p>
+          <div class="unit-form">
+            <label class="field"><span>Días (vacío = sin límite)</span><input id="keep-days" type="number" min="1" step="1" inputmode="numeric"></label>
+            <label class="field"><span>Unidades (vacío = sin límite)</span><input id="keep-units" type="number" min="1" step="1" inputmode="numeric"></label>
+          </div>
+          <div class="btn-row">
+            <button id="keep-save" class="btn btn-secondary" type="button">Guardar límite</button>
+            <button id="keep-apply" class="btn btn-secondary" type="button">Borrar lo que sobra…</button>
+          </div>
+          <p class="sect-text" id="keep-msg" role="status"></p>
+          <p class="sect-label">Secuencia</p>
+          <div class="btn-row">
+            <button id="import" class="btn btn-secondary" type="button"><span data-icon="upload"></span>Importar JSON</button>
+            <button id="export" class="btn btn-secondary" type="button"><span data-icon="download"></span>Exportar JSON</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="sect" id="sect-diag">
+        <summary><span data-icon="pulse"></span><span class="sect-title">Diagnóstico</span><span class="sect-chev" data-icon="chevron" data-size="16"></span></summary>
+        <div class="sect-body">
+          <div class="toggle-row">
+            <span><strong>Ver detecciones</strong><small>Muestra manos y datos de reconocimiento</small></span>
+            <button class="switch" type="button" role="switch" aria-checked="false" id="set-debug" data-needs-mesa aria-label="Ver detecciones"></button>
+          </div>
+          <dl class="diag" id="diag"></dl>
+          <ol id="events" class="events" aria-live="polite"></ol>
+        </div>
+      </details>
+    </div>
+  </aside>
+
+  <!-- ===================== Diálogos ===================== -->
+  <dialog class="modal modal-wide" id="picker" aria-labelledby="picker-title">
+    <div class="modal-head">
+      <h2 class="modal-title" id="picker-title">Elegir secuencia</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Cerrar"><span data-icon="close"></span></button>
+    </div>
+    <ul class="picker-list" id="picker-list"></ul>
+    <div class="modal-actions modal-actions-split">
+      <div class="btn-row">
+        <button class="btn btn-ghost" type="button" id="picker-import"><span data-icon="upload"></span>Importar JSON</button>
+        <button class="btn btn-ghost" type="button" id="picker-export"><span data-icon="download"></span>Exportar actual</button>
+        <button class="btn btn-ghost" type="button" id="picker-print"><span data-icon="download"></span>Instrucciones (imprimir)</button>
+      </div>
+      <a class="btn btn-secondary" href="editor.html#nueva" target="stark-industrial-editor"><span data-icon="plus"></span>Crear secuencia</a>
+    </div>
+    <p id="project-msg" class="modal-msg" role="status"></p>
+  </dialog>
+
+  <dialog class="modal modal-image" id="viewer" aria-labelledby="viewer-title">
+    <div class="modal-head">
+      <div>
+        <h2 class="modal-title" id="viewer-title">Imagen de la cámara</h2>
+        <p class="modal-sub" id="viewer-sub"></p>
+      </div>
+      <button class="icon-btn" type="button" data-close aria-label="Cerrar"><span data-icon="close"></span></button>
+    </div>
+    <div class="viewer-stage" id="viewer-stage">
+      <canvas id="cam-wide" width="1280" height="720"></canvas>
+      <div class="stage-empty" id="viewer-empty"><span data-icon="camera" data-size="28"></span><p>Sin imagen de la cámara</p></div>
+    </div>
+    <div class="modal-actions modal-actions-split">
+      <p class="viewer-count" id="viewer-count"></p>
+      <div class="btn-row">
+        <button class="btn btn-secondary" type="button" id="viewer-redo" hidden>Empezar de nuevo</button>
+        <button class="btn btn-primary" type="button" data-close>Listo</button>
+      </div>
+    </div>
+  </dialog>
+
+  <input id="import-file" type="file" accept=".json,application/json" hidden>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>
